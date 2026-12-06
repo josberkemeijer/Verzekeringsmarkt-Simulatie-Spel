@@ -84,7 +84,7 @@ def nice_ticks(vmin, vmax, n=6):
 
 def display_name(i, namen):
     naam = (namen[i] or "").strip()
-    return naam if naam else f"Verzekeraar {i + 1}"
+    return naam if naam else f"Verz. {i + 1}"
 
 
 def simulate(N, P, s, b, t, Sn, Sb, opslagen):
@@ -118,8 +118,16 @@ def simulate(N, P, s, b, t, Sn, Sb, opslagen):
 st.sidebar.header("⚙️ Parameters")
 
 N = int(st.sidebar.number_input("N (verzekeraars)", value=10, min_value=1, step=1))
-P = float(st.sidebar.number_input("P (ware premie)", value=1700.0))
-s = float(st.sidebar.number_input("s (standaardafwijking)", value=100.0))
+P = int(
+    st.sidebar.number_input(
+        "P (dekkende premie)", value=1700, min_value=1, step=1
+    )
+)
+s = int(
+    st.sidebar.number_input(
+        "s (standaardafwijking)", value=100, min_value=0, step=1
+    )
+)
 b = int(st.sidebar.number_input("b (top-b goedkoopste)", value=3, min_value=1, step=1))
 t = int(st.sidebar.number_input("t (herhalingen/klanten)", value=1000, min_value=1, step=1))
 Sn = int(st.sidebar.number_input("Seed Sn (premies)", value=42, step=1))
