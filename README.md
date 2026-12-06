@@ -5,6 +5,7 @@ Een interactief educatief simulatiespel dat inzicht geeft in de dynamiek en (rat
 
 > **Let op:** Dit is een **educatief leerspel** en geen voorspellend rekenmodel.
 
+## Speel het spel
 🚀 **[Speel het Verzekeringsmarkt Simulatie Spel](https://appapppy-8cxbd4k9j9vy2qwxsvnybe.streamlit.app/)**
 
 [![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://appapppy-8cxbd4k9j9vy2qwxsvnybe.streamlit.app/)
