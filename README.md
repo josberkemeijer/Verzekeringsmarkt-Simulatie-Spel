@@ -1,13 +1,13 @@
 
 # Verzekeringsmarkt-Simulatie-Spel
 
-🚀 **[Speel het Verzekeringsmarkt Simulatie Spel](https://appapppy-8cxbd4k9j9vy2qwxsvnybe.streamlit.app/)**
-
-[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://appapppy-8cxbd4k9j9vy2qwxsvnybe.streamlit.app/)
-
 Een interactief educatief simulatiespel dat inzicht geeft in de dynamiek en (rationele) werking van een transparante verzekeringsmarkt. Door verschillende prijsstrategieën, risico-opslagen en aannames over premie-inschattingen toe te passen, kunnen spelers simuleren en analyseren hoe verzekeraars concurreren en hoe hun marktaandeel, financiële resultaten en marges zich ontwikkelen. Het spel maakt inzichtelijk hoe prijsstelling, concurrentie en de sterke premiegevoeligheid van klanten de positie en financiële resultaten van individuele verzekeraars en de totale verzekeringsmarkt beïnvloeden.
 
 > **Let op:** Dit is een **educatief leerspel** en geen voorspellend rekenmodel.
+
+🚀 **[Speel het Verzekeringsmarkt Simulatie Spel](https://appapppy-8cxbd4k9j9vy2qwxsvnybe.streamlit.app/)**
+
+[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://appapppy-8cxbd4k9j9vy2qwxsvnybe.streamlit.app/)
 
 ## Wat kun je simuleren?
 
