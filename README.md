@@ -75,7 +75,8 @@ De uitkomst wordt bepaald door de invoer `N`, `P`, `s`, `b`, `t`, de seeds `S_n`
 
 De volledige modelbeschrijving, inclusief definities, formules, verwachtingswaarden, aannames en beperkingen, staat in het afzonderlijke document:
 
-[**Verzekeringsmarkt-Simulatie-Spel_Wiskundige_onderbouwing (PDF)**]([https://github.com/josberkemeijer/Verzekeringsmarkt-Simulatie-Spel/blob/main/Verzekeringsmarkt-Simulatie-Spel_Wiskundige_onderbouwing.pdf)) 
+**[Verzekeringsmarkt-Simulatie-Spel_Wiskundige_onderbouwing (PDF)](https://github.com/josberkemeijer/Verzekeringsmarkt-Simulatie-Spel/blob/main/Verzekeringsmarkt-Simulatie-Spel_Wiskundige_onderbouwing.pdf)**
+
 
 ## Disclaimer
 
