@@ -108,7 +108,6 @@ def simulate(N, P, s, b, t, Ss, Sb, Su, u, opslagen):
     -----------
     prem : array (N,)  premie gesloten
     schade : array (N,) gerealiseerde schade (getrokken)
-    schade_verwacht : array (N,) verwachte schade = n_m * P
     polissen : array (N,) aantal gewonnen polissen
     """
     rng_s = np.random.default_rng(int(Ss))
@@ -139,8 +138,7 @@ def simulate(N, P, s, b, t, Ss, Sb, Su, u, opslagen):
         schade[choice] += schade_polis
         polissen[choice] += 1
 
-    schade_verwacht = polissen.astype(float) * float(P)
-    return prem, schade, schade_verwacht, polissen
+    return prem, schade, polissen
 
 
 # ---------------------------------------------------------------------------
@@ -203,7 +201,7 @@ opslagen = np.array(opslagen_pct, dtype=float) / 100.0
 # ---------------------------------------------------------------------------
 # Simulatie
 # ---------------------------------------------------------------------------
-prem, schade, schade_verwacht, polissen = simulate(
+prem, schade, polissen = simulate(
     N, P, s, b, t, Ss, Sb, Su, u, opslagen
 )
 
