@@ -87,11 +87,36 @@ def display_name(i, namen):
     return naam if naam else f"Verz. {i + 1}"
 
 
-def simulate(N, P, s, b, t, Sn, Sb, opslagen):
+def simulate(N, P, s, b, t, Sn, Sb, Su, u, opslagen):
+    """
+    Simuleer de verzekeringsmarkt.
+
+    Parameters
+    ----------
+    N : aantal verzekeraars
+    P : dekkende premie (verwachte schade per polis)
+    s : std.afw. van premie-inschatting
+    b : aantal goedkoopste verzekeraars
+    t : aantal herhalingen/klanten
+    Sn : seed premie-trekkingen
+    Sb : seed klantkeuzes
+    Su : seed schade-trekkingen
+    u : std.afw. van de schade per polis (gemiddelde = P)
+    opslagen : array met risico-opslagen per verzekeraar (fractie)
+
+    Retourneert
+    -----------
+    prem : array (N,)  premie gesloten
+    schade : array (N,) gerealiseerde schade (getrokken)
+    schade_verwacht : array (N,) verwachte schade = n_m * P
+    polissen : array (N,) aantal gewonnen polissen
+    """
     rng_n = np.random.default_rng(int(Sn))
     rng_b = np.random.default_rng(int(Sb))
+    rng_s = np.random.default_rng(int(Su))
 
     prem = np.zeros(N)
+    schade = np.zeros(N)
     polissen = np.zeros(N, dtype=int)
 
     opslagen = np.asarray(opslagen, dtype=float)
@@ -105,11 +130,17 @@ def simulate(N, P, s, b, t, Sn, Sb, opslagen):
         top_b = order[: int(b)]
 
         choice = rng_b.choice(top_b)
+
+        # schade per polis: normaal verdeeld rond P met std.afw. u
+        schade_polis = rng_s.normal(P, u)
+        schade_polis = np.maximum(schade_polis, 0.0)
+
         prem[choice] += P_tilde[choice]
+        schade[choice] += schade_polis
         polissen[choice] += 1
 
-    schade = polissen.astype(float) * float(P)
-    return prem, schade, polissen
+    schade_verwacht = polissen.astype(float) * float(P)
+    return prem, schade, schade_verwacht, polissen
 
 
 # ---------------------------------------------------------------------------
@@ -128,10 +159,16 @@ s = int(
         "s (standaardafwijking)", value=100, min_value=0, step=1
     )
 )
+u = int(
+    st.sidebar.number_input(
+        "u (std.afw. schade per polis)", value=200, min_value=0, step=1
+    )
+)
 b = int(st.sidebar.number_input("b (top-b goedkoopste)", value=3, min_value=1, step=1))
 t = int(st.sidebar.number_input("t (herhalingen/klanten)", value=1000, min_value=1, step=1))
 Sn = int(st.sidebar.number_input("Seed Sn (premies)", value=42, step=1))
 Sb = int(st.sidebar.number_input("Seed Sb (keuzes)", value=7, step=1))
+Su = int(st.sidebar.number_input("Seed Su (schade)", value=13, step=1))
 
 # begrens b op N
 if b > N:
@@ -166,9 +203,10 @@ opslagen = np.array(opslagen_pct, dtype=float) / 100.0
 # ---------------------------------------------------------------------------
 # Simulatie
 # ---------------------------------------------------------------------------
-prem, schade, polissen = simulate(N, P, s, b, t, Sn, Sb, opslagen)
+prem, schade, schade_verwacht, polissen = simulate(
+    N, P, s, b, t, Sn, Sb, Su, u, opslagen
+)
 
-n_m = polissen.astype(float)
 resultaat = prem - schade
 
 with np.errstate(divide="ignore", invalid="ignore"):
@@ -271,7 +309,9 @@ st.markdown("<div style='height:12px'></div>", unsafe_allow_html=True)
 st.subheader("📋 Overzicht per verzekeraar + markt-totaal")
 st.markdown("<div style='height:6px'></div>", unsafe_allow_html=True)
 st.caption(
-    "Opslag = risico-opslag (%); Winst % = resultaat als % van de premie (negatief = verlies)."
+    "Opslag = risico-opslag (%); Schade = gerealiseerde schade (getrokken, "
+    "gemiddeld P met std.afw. u); Winst % = resultaat als % van de premie "
+    "(negatief = verlies)."
 )
 
 column_config = {
@@ -286,7 +326,8 @@ column_config = {
         "Premie", width=150, help="Premie gesloten (€)"
     ),
     "Schade": st.column_config.TextColumn(
-        "Schade", width=150, help="Verwachte schade (€)"
+        "Schade", width=150,
+        help="Gerealiseerde schade (€) — per polis normaal verdeeld rond P met std.afw. u",
     ),
     "Resultaat": st.column_config.TextColumn(
         "Resultaat", width=150, help="Premie − schade (€)"
@@ -337,7 +378,10 @@ rang_config = {
     "Rang": st.column_config.TextColumn("Rang", width=110),
     "Verzekeraar": st.column_config.TextColumn("Verzekeraar", width=180),
     "Premie": st.column_config.TextColumn("Premie", width=150, help="Premie gesloten (€)"),
-    "Schade": st.column_config.TextColumn("Schade", width=150, help="Verwachte schade (€)"),
+    "Schade": st.column_config.TextColumn(
+        "Schade", width=150,
+        help="Gerealiseerde schade (€) — per polis normaal verdeeld rond P met std.afw. u",
+    ),
     "Winst %": st.column_config.TextColumn(
         "Winst %", width=150, help="Winst/verlies als % van de premie"
     ),
@@ -380,10 +424,10 @@ fig1.add_trace(
     go.Bar(
         x=labels,
         y=schade,
-        name="Verwachte schade",
+        name="Gerealiseerde schade",
         marker_color="#e08a2e",
         customdata=[nl_eur(v) for v in schade],
-        hovertemplate="<b>%{x}</b><br>Verwachte schade: %{customdata}<extra></extra>",
+        hovertemplate="<b>%{x}</b><br>Gerealiseerde schade: %{customdata}<extra></extra>",
     )
 )
 
@@ -399,7 +443,10 @@ else:
 fig1.update_layout(
     barmode="group",
     title=dict(
-        text=f"Transparent Insurance Market · P=€ {nl_num(P)}, s=€ {nl_num(s)}, b={b}, t={t}",
+        text=(
+            f"Transparent Insurance Market · P=€ {nl_num(P)}, s=€ {nl_num(s)}, "
+            f"u=€ {nl_num(u)}, b={b}, t={t}"
+        ),
         x=0,
         xanchor="left",
     ),
@@ -504,6 +551,7 @@ customdata_scatter = [
         f"Marktaandeel: {nl_pct(marktaandeel[m])}<br>"
         f"Resultaat: {nl_pct(winst_pct[m])}<br>"
         f"Premie: {nl_eur(prem[m])}<br>"
+        f"Schade: {nl_eur(schade[m])}<br>"
         f"Winst/verlies: {nl_eur(resultaat[m])}"
     )
     for m in range(N)
