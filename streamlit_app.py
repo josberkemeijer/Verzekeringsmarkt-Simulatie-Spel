@@ -87,7 +87,7 @@ def display_name(i, namen):
     return naam if naam else f"Verz. {i + 1}"
 
 
-def simulate(N, P, s, b, t, Sn, Sb, Su, u, opslagen):
+def simulate(N, P, s, b, t, Ss, Sb, Su, u, opslagen):
     """
     Simuleer de verzekeringsmarkt.
 
@@ -95,10 +95,10 @@ def simulate(N, P, s, b, t, Sn, Sb, Su, u, opslagen):
     ----------
     N : aantal verzekeraars
     P : dekkende premie (verwachte schade per polis)
-    s : std.afw. van premie-inschatting
+    s : std.afw. van premie-inschatting per polis
     b : aantal goedkoopste verzekeraars
     t : aantal herhalingen/klanten
-    Sn : seed premie-trekkingen
+    Ss : seed premie-trekkingen
     Sb : seed klantkeuzes
     Su : seed schade-trekkingen
     u : std.afw. van de schade per polis (gemiddelde = P)
@@ -111,9 +111,9 @@ def simulate(N, P, s, b, t, Sn, Sb, Su, u, opslagen):
     schade_verwacht : array (N,) verwachte schade = n_m * P
     polissen : array (N,) aantal gewonnen polissen
     """
-    rng_n = np.random.default_rng(int(Sn))
+    rng_s = np.random.default_rng(int(Ss))
     rng_b = np.random.default_rng(int(Sb))
-    rng_s = np.random.default_rng(int(Su))
+    rng_u = np.random.default_rng(int(Su))
 
     prem = np.zeros(N)
     schade = np.zeros(N)
@@ -122,7 +122,7 @@ def simulate(N, P, s, b, t, Sn, Sb, Su, u, opslagen):
     opslagen = np.asarray(opslagen, dtype=float)
 
     for _ in range(int(t)):
-        P_m = rng_n.normal(P, s, size=N)
+        P_m = rng_s.normal(P, s, size=N)
         P_m = np.maximum(P_m, 0.0)
         P_tilde = P_m * (1.0 + opslagen)
 
@@ -132,7 +132,7 @@ def simulate(N, P, s, b, t, Sn, Sb, Su, u, opslagen):
         choice = rng_b.choice(top_b)
 
         # schade per polis: normaal verdeeld rond P met std.afw. u
-        schade_polis = rng_s.normal(P, u)
+        schade_polis = rng_u.normal(P, u)
         schade_polis = np.maximum(schade_polis, 0.0)
 
         prem[choice] += P_tilde[choice]
@@ -156,7 +156,7 @@ P = int(
 )
 s = int(
     st.sidebar.number_input(
-        "s (standaardafwijking)", value=100, min_value=0, step=1
+        "s (std.afw. premie per polis)", value=100, min_value=0, step=1
     )
 )
 u = int(
@@ -166,7 +166,7 @@ u = int(
 )
 b = int(st.sidebar.number_input("b (top-b goedkoopste)", value=3, min_value=1, step=1))
 t = int(st.sidebar.number_input("t (herhalingen/klanten)", value=1000, min_value=1, step=1))
-Sn = int(st.sidebar.number_input("Seed Sn (premies)", value=42, step=1))
+Ss = int(st.sidebar.number_input("Seed Ss (premies)", value=42, step=1))
 Sb = int(st.sidebar.number_input("Seed Sb (keuzes)", value=7, step=1))
 Su = int(st.sidebar.number_input("Seed Su (schade)", value=13, step=1))
 
@@ -204,7 +204,7 @@ opslagen = np.array(opslagen_pct, dtype=float) / 100.0
 # Simulatie
 # ---------------------------------------------------------------------------
 prem, schade, schade_verwacht, polissen = simulate(
-    N, P, s, b, t, Sn, Sb, Su, u, opslagen
+    N, P, s, b, t, Ss, Sb, Su, u, opslagen
 )
 
 resultaat = prem - schade
